@@ -8,7 +8,7 @@ $$
 N \cdot p \le 128 \cdot S \cdot T^{5/2}.
 $$
 
-Equivalently, $S \cdot T^{5/2} \ge (p/128) \cdot N$. **Success at least $2/3$ implies $S \cdot T^{5/2} \ge N/192$.**
+Equivalently, $S \cdot T^{5/2} \ge (p/128) \cdot N$.
 
 ## Formal statement
 
