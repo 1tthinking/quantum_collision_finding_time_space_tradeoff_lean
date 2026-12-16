@@ -1,0 +1,10 @@
+/.lake/
+.DS_Store
+/*.pdf
+/output/pdf/*
+!/output/pdf/Collision128.pdf
+!/output/pdf/Collision128.tex
+*.aux
+*.log
+*.out
+/output/Collision128-Lean.zip
