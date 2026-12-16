@@ -2,7 +2,7 @@
 
 [Theorem in Lean](Collision/Theorem128.lean) · [Proof companion](output/pdf/Collision128.pdf) · [LaTeX source](output/pdf/Collision128.tex) · [Verification file](Verify128.lean)
 
-Let $G$ be a uniform random function from $[N]$ to $[N]$. Write $p$ for the probability of reporting two distinct addresses with equal values, averaged over $G$ and the final measurement. For $N\ge 2$, $T\ge 1$ query slots, and $S$ bits and qubits of accessible memory with $N^2\le 2^S$, the theorem proves
+Let $G:[M]\to[N]$ be a uniformly random function with $M\ge N\ge 2$. Write $p$ for the probability of reporting two distinct addresses with equal values, averaged over $G$ and the final measurement. For $T\ge 1$ query slots and $S$ bits and qubits of accessible memory with $M\cdot N\le 2^S$, the theorem proves
 
 $$
 N \cdot p \le 128 \cdot S \cdot T^{5/2}.
@@ -12,15 +12,18 @@ Equivalently, $S \cdot T^{5/2} \ge (p/128) \cdot N$. **Success at least $2/3$ im
 
 ## Formal statement
 
-The following is the declaration of `Collision.collision_128` with implicit natural-number parameters `N S T`.
+The main theorem is `Collision.collision_rectangular_128`, with implicit natural-number parameters `M N S T`.
 
 ```lean
-theorem collision_128 (hN : 2 ≤ N) (hT : 1 ≤ T) (hreg : N^2 ≤ 2^S)
-    (A : Algorithm (Fin N) (Fin N) (AddressPair (Fin N)) T S) :
-    (N:ℝ) * collisionSuccess A ≤ 128 * (S:ℝ) * (T:ℝ) ^ (5/2:ℝ)
+theorem collision_rectangular_128 (hN : 2 ≤ N) (hNM : N ≤ M) (hT : 1 ≤ T)
+    (hreg : M * N ≤ 2 ^ S)
+    (A : Algorithm (Fin M) (Fin N) (AddressPair (Fin M)) T S) :
+    (N : ℝ) * collisionSuccess A ≤ 128 * (S : ℝ) * (T : ℝ) ^ (5/2 : ℝ)
 ```
 
-The same file gives `Collision.collision_time_space_128` for any guaranteed success probability and `Collision.collision_two_thirds` for the $2/3$ case. The [success definition](Collision/Theorem11.lean) uses [uniform averaging](Collision/Uniform.lean) over truth tables.
+The factor $N$ is the range size. For each fixed pair of distinct addresses, the probability of equal outputs is $1/N$. The assumptions give $N^2\le M\cdot N\le 2^S$, so the same numerical estimates apply for every $M\ge N$.
+
+The same file gives `Collision.collision_rectangular_time_space_128` for any guaranteed average success probability and `Collision.collision_rectangular_two_thirds` for the $2/3$ case. Setting $M=N$ recovers `Collision.collision_128`. The [success definition](Collision/Theorem11.lean) uses [uniform averaging](Collision/Uniform.lean) over truth tables.
 
 The [circuit model](Collision/Query.lean) allows coherent address-preserving permutations, including XOR access, and skipped queries. The accessible space has dimension at most $2^S$. A finite family of Kraus maps represents each oracle-independent operation. Discarded indices are inaccessible. Failure may be unreported. The hypothesis `hreg` explicitly charges room for an address and an answer. The base model alone only requires space for an address when $T>0$.
 
@@ -34,7 +37,7 @@ lake build
 lake env lean Verify128.lean
 ```
 
-The verification file prints the three formal statements and runs `#print axioms` on each. Each depends only on `propext`, `Classical.choice`, and `Quot.sound`. The build uses the Golden–Thompson inequality from Qatlib through [TracePotential.lean](Collision/TracePotential.lean).
+The verification file prints the three rectangular bounds and their square specializations, then checks the axioms of each with `#print axioms`. Each depends only on `propext`, `Classical.choice`, and `Quot.sound`. The build uses the Golden–Thompson inequality from Qatlib through [TracePotential.lean](Collision/TracePotential.lean).
 
 ## Reading the proof
 

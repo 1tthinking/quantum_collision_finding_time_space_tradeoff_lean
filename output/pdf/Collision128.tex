@@ -42,23 +42,23 @@
 \raggedbottom
 {\color{ink}\fontsize{23}{27}\selectfont\bfseries A 128 bound for quantum collision finding\par}
 \smallskip
-{\color{sea}\large A proof companion to \texttt{Collision.collision\_128}\par}
+{\color{sea}\large A proof companion to \texttt{Collision.collision\_rectangular\_128}\par}
 \smallskip
-\textbf{Theorem.} Let $N\ge2$, $T\ge1$, and $S$ be integers with $N^2\le 2^S$. Let $G$ be uniform among functions $[N]\to[N]$. If a circuit with $T$ query slots and accessible dimension $d\le2^S$ reports distinct addresses with equal values with average probability $p$, then
+\textbf{Theorem.} Let $M\ge N\ge 2$, $T\ge 1$ and $S\ge 0$ be integers with $M\cdot N\le 2^S$. Choose $G:[M]\to[N]$ uniformly at random. Suppose a circuit with $T$ query slots and accessible dimension $d\le 2^S$ reports two distinct addresses with equal values with average probability $p$. Then
 \[
-\boxed{\displaystyle Np\le128\,S\,T^{5/2}}\qquad
-\text{and hence}\qquad ST^{5/2}\ge\frac{p}{128}\,N.
+\boxed{\displaystyle N\cdot p\le128\cdot S\cdot T^{5/2}}\qquad
+\text{and hence}\qquad S\cdot T^{5/2}\ge\frac{p}{128}\cdot N.
 \]
-For $p\ge2/3$ the lower bound is $N/192$. The numerical hypothesis $N^2\le2^S$ charges space for both an address and an answer. It is explicit in the theorem. The circuit definition on its own only requires room for an address.
+For $p\ge2/3$ the lower bound is $N/192$. The space budget charges for an address in $[M]$ and an answer in $[N]$. Since $M\ge N$, we have $N^2\le M\cdot N\le 2^S$. This is the numerical bound used in Sections 10 and 11. The square case follows by setting $M=N$.
 
-\textbf{Model.} Each query permutes the accessible basis within each active address sector according to the word at that address. A skip sector acts as the identity. This includes coherent XOR access. Between queries a finite family of Kraus maps $K_\ell$ has $\sum_\ell K_\ell^*K_\ell\preceq I$. We keep inaccessible histories in an orthogonal direct sum, so that the work maps are contractions. The initial state has total squared norm at most one. A final instrument reports an ordered pair of distinct addresses. Missing mass is failure.
+\textbf{Model.} The accessible basis has room for all $M$ addresses. Each query permutes this basis within each active address sector according to the word at that address. A skip sector acts as the identity. This includes coherent XOR access. Between queries a finite family of Kraus maps $K_\ell$ has $\sum_\ell K_\ell^*K_\ell\preceq I$. We keep inaccessible histories in an orthogonal direct sum, so that the work maps are contractions. The initial state has total squared norm at most one. A final instrument reports an ordered pair of distinct addresses. Missing mass is failure.
 
 \section{Centering and short prefixes}
-Write $G_i=G^{(i,y)}$, $G_{ij}=G^{(i,y)(j,y)}$ for replacements by a common independent uniform $y$. Write $\Delta_i^yf(G)=f(G_i)-f(G)$, $E_i$ for averaging the old cell and $Q_i=I-E_i$. For the full state $f$ define
+For $i\ne j$ in $[M]$ and a fresh uniform $y\in[N]$, write $G_i=G^{(i,y)}$ and $G_{ij}=G^{(i,y)(j,y)}$. Write $\Delta_i^yf(G)=f(G_i)-f(G)$, $E_i$ for averaging the old cell and $Q_i=I-E_i$. For the full state $f$ define
 \[
  P(f)^2=\tfrac12\sum_{i\ne j}\EE_{G,y}\|(Q_iQ_j f)(G_{ij})\|^2.
 \]
-Conditioning on a reported pair's equality gives its success contribution times $N$ by sampling $G_{ij}$. Expand $I=(E_i+Q_i)(E_j+Q_j)$ there. The constant part is orthogonal in $y$ to the two single-cell parts. Their sum costs at most twice their original squared norms. Before replacement these three components are orthogonal. Summing over reports therefore costs at most $2$. The double-centered terms for the two orders of each pair cost at most its full squared norm by contractivity of readout. Thus $\sqrt{Np}\le\sqrt2+P(f)$.
+For fixed distinct $i,j$, the event $G(i)=G(j)$ has probability $1/N$. Its conditional table law is exactly that of $G_{ij}$. Thus evaluating the probability of reporting $(i,j)$ on $G_{ij}$ gives $N$ times that pair's contribution to success. Expand $I=(E_i+Q_i)(E_j+Q_j)$ there. The constant part is orthogonal in $y$ to the two single-cell parts. Their sum costs at most twice their original squared norms. Before replacement these three components are orthogonal. Summing over reports therefore costs at most $2$. The double-centered terms for the two orders of each pair cost at most its full squared norm by contractivity of readout. Thus $\sqrt{Np}\le\sqrt2+P(f)$.
 
 After $r$ queries $\psi_r$ has degree at most $r$ in cell indicators. In the orthogonal decomposition by centered sets, $\sum_j\|Q_j\psi_r\|_2^2\le r$. At the next query the new terms for $i,j$ are $E_i[(\Delta_i^y O)(Q_j\psi_r)(G_j)]$ and the reverse orientation. Their sectors are orthogonal, and $\|\Delta_i^y O\,v\|\le2\|\Pi_i v\|$ for the active projection $\Pi_i$. Jensen's inequality and summation give a squared cost at most $4r$. For $n\ge2$, concavity of the square root bounds the trapezoidal sum and gives
 \[
@@ -68,7 +68,7 @@ At $n=1$ the progress is zero.
 \formal{Algorithm.extract\_diagonal \quad Circuit.diagonal\_cubic \quad Tradeoff.short\_prefix}
 \newpage
 \section{Progress through one block}
-For a block $V$ of length $b$ and input dimension $d\le 2^S$, let $V_r$ denote its first $r$ queries and $V_{>s}$ the suffix after query $s$, with fixed work maps understood. Write $V_r^{\neg j}$ for the same circuit projecting out active queries to $j$ and $\Pi_j$ for the active address-$j$ projection. Put $|M|^2=M^*M$. Let
+For a block $V$ of length $b$ and input dimension $d\le 2^S$, let $V_r$ denote its first $r$ queries and $V_{>s}$ the suffix after query $s$, with fixed work maps understood. Write $V_r^{\neg j}$ for the same circuit projecting out active queries to $j$ and $\Pi_j$ for the active address-$j$ projection. Put $|A|^2=A^*A$. Let
 \[
 \begin{aligned}
 R_{ji}(G,y)&=\Delta_i^y V(G)-\Delta_i^y V^{\neg j}(G),\\
@@ -121,14 +121,14 @@ P(V\psi)-P(\psi)\le
 \formal{Circuit.diagonal\_append \quad Circuit.diagA\_le \quad Circuit.diagLoad\_le}
 \newpage
 \section{Bounding the revisit matrices}
-Let $M=\sum_i Q_i$ denote the degree operator on the uniform oracle space. Take a vector function $g$ with $\|g\|_2=1$, and write $q=\langle g,Mg\rangle$. All quadratic forms in this section include the oracle average. For every pointwise contraction $U(G)$ of degree at most $r$,
+Let $\mathcal D=\sum_i Q_i$ denote the degree operator on the uniform oracle space. Take a vector function $g$ with $\|g\|_2=1$, and write $q=\langle g,\mathcal D g\rangle$. All quadratic forms in this section include the oracle average. For every pointwise contraction $U(G)$ of degree at most $r$,
 \[
- \langle Ug,MUg\rangle\le q+r,\qquad
+ \langle Ug,\mathcal D Ug\rangle\le q+r,\qquad
  \sum_i\EE_{G,y}\|(\Delta_i^y U)g\|^2
  \le 2(\sqrt{q+r}+\sqrt q)^2\le8q+4r .
  \tag{P2}
 \]
-The degree-energy bound follows by summing $\|1_{M\ge k}Ug\|_2^2\le\|1_{M\ge k-r}g\|_2^2$ over $k\ge1$. For the difference bound, expand $(\Delta_i^y U)g=\Delta_i^y(Ug)-U(G_i)\Delta_i^y g$ and use $\EE_{G,y}\|\Delta_i^y f\|^2=2\|Q_i f\|_2^2$. Finish with $2\sqrt{q(q+r)}\le2q+r$.
+The degree-energy bound follows by summing $\|1_{\mathcal D\ge k}Ug\|_2^2\le\|1_{\mathcal D\ge k-r}g\|_2^2$ over $k\ge1$. For the difference bound, expand $(\Delta_i^y U)g=\Delta_i^y(Ug)-U(G_i)\Delta_i^y g$ and use $\EE_{G,y}\|\Delta_i^y f\|^2=2\|Q_i f\|_2^2$. Finish with $2\sqrt{q(q+r)}\le2q+r$.
 
 \subsection{A bound valid for arbitrary degrees}
 Define $A_0(G)=\sum_{i\ne j}\mathbb E_y |B_{ji}(G_j,y)|^2$. To estimate this, record the first hit at $j$ by
@@ -155,7 +155,7 @@ The first-hit identity above follows by splitting each term of $D_{ji}$ at its f
 
 Exchanging $G(j)$ with $y$ in the quadratic form for $A_1$, split $g(G_j)=(E_jg)(G)+(Q_jg)(G_j)$. The first part contributes at most $\sqrt{\langle g,A_0g\rangle}$ in norm by conditional Jensen, since $B_{ji}(G_j,y)$ ignores the old $G(j)$. The second costs at most $2\sqrt q$ by the stack bound. Consequently
 \[
- A_0\preceq 8M+4bI,\qquad
+ A_0\preceq 8\mathcal D+4bI,\qquad
  \sqrt{\langle g,A_1g\rangle}\le\sqrt{\langle g,A_0g\rangle}+2\sqrt q.
  \tag{P3}
 \]
@@ -186,11 +186,11 @@ For $\lambda=5/4$ put
 C=A_1-(1+\lambda)A_0,\qquad
 u=4(1+1/\lambda),\qquad v=8(1+\lambda).
 \]
-Equation (P3) gives $\langle g,A_1g\rangle\le(\sqrt{\langle g,A_0g\rangle}+2\sqrt q)^2$ for $\|g\|_2=1$. Young's inequality and $0\preceq A_0\preceq8M+4bI$ therefore give
+Equation (P3) gives $\langle g,A_1g\rangle\le(\sqrt{\langle g,A_0g\rangle}+2\sqrt q)^2$ for $\|g\|_2=1$. Young's inequality and $0\preceq A_0\preceq8\mathcal D+4bI$ therefore give
 \[
--v(M+(b/2)I)\preceq C\preceq u M .
+-v(\mathcal D+(b/2)I)\preceq C\preceq u\mathcal D .
 \]
-Use $\mathcal K=\lceil M/(2b)\rceil$, $J=(-1)^{\mathcal K}$ by functional calculus. Multiplication by $C$ changes the $\mathcal K$ index by at most one, by the degree bound and self-adjointness. In the Hermitian part of $e^{s\mathcal K}Ce^{-s\mathcal K}$ the diagonal blocks are unchanged and the two adjacent bands gain a factor $\cosh s$. For $D(s)=u\cosh^2(s/2)+v\sinh^2(s/2)$, the Hermitian part of $e^{s\mathcal K}Ce^{-s\mathcal K}$ equals
+Use $\mathcal K=\lceil\mathcal D/(2b)\rceil$, $J=(-1)^{\mathcal K}$ by functional calculus. Multiplication by $C$ changes the $\mathcal K$ index by at most one, by the degree bound and self-adjointness. In the Hermitian part of $e^{s\mathcal K}Ce^{-s\mathcal K}$ the diagonal blocks are unchanged and the two adjacent bands gain a factor $\cosh s$. For $D(s)=u\cosh^2(s/2)+v\sinh^2(s/2)$, the Hermitian part of $e^{s\mathcal K}Ce^{-s\mathcal K}$ equals
 \[
 \cosh^2(s/2)C-\sinh^2(s/2)JCJ
 \preceq 2bD(s)\mathcal K + (bv/2)\sinh^2(s/2)I .
@@ -255,7 +255,7 @@ For $u\le B-1$ the first two terms suffice. For $u\ge B-1$ use $e^{u-B}\ge1+u-B$
 \subsection{Comparison on a strip}
 A continuous function with local lower supports as above satisfies the maximum principle on a compact rectangle. Otherwise take a rightmost positive maximum with nonpositive boundary values. The exponential of its support has a local maximum of modulus, hence constant modulus nearby. This forces the original function to attain its maximum farther right.
 
-Take $0<a\le\pi/4$, $0\le x=\re z\le a$, $y=\im z$. If $w,g$ are analytic near the strip, $U(w(z))-\re g(z)$ has the same support property. Suppose it is nonpositive on both vertical edges and bounded above by $M e^{2|y|}$. Subtract $\eta\re\cos(3(z-a/2))$ for $\eta>0$. The correction is at least $\eta\cos(3a/2)\cosh(3y)$, so the difference is nonpositive on sufficiently high and low horizontal edges. Compare on the resulting rectangle and let $\eta\downarrow0$.
+Take $0<a\le\pi/4$, $0\le x=\re z\le a$, $y=\im z$. If $w,g$ are analytic near the strip, $U(w(z))-\re g(z)$ has the same support property. Suppose it is nonpositive on both vertical edges and bounded above by $C_0 e^{2|y|}$. Subtract $\eta\re\cos(3(z-a/2))$ for $\eta>0$. The correction is at least $\eta\cos(3a/2)\cosh(3y)$, so the difference is nonpositive on sufficiently high and low horizontal edges. Compare on the resulting rectangle and let $\eta\downarrow0$.
 \formal{Tradeoff.height\_support \quad meanH\_bound \quad support\_max \quad strip\_max}
 \newpage
 \section{The two changes of variable}
@@ -374,7 +374,7 @@ Write $U=\{i:Z_i=0\}$. Multiply each active sector by its $Z_i$ in all $b$ slots
 For this section suppose $S\ge164$, $b\ge2400$, and
 \[
  0.2419\sqrt t\le b\le0.2421\sqrt t,\qquad
- 128S(t+b)^{5/2}<N,\qquad N^2\le2^S .
+ 128\cdot S\cdot (t+b)^{5/2}<N,\qquad N^2\le M\cdot N\le2^S .
 \]
 Use $\delta=0.077/b$, $\rho=0.985$, $L=0.407 S$. For any tilt $0\le q(Z,G)\le1$ with $\EE q\le\delta$, apply (D) to the joint distribution weighted by $q/\delta$. Its mass is at most one. In (W) the new prefactor satisfies
 \[
@@ -423,9 +423,9 @@ The exponential series with a bounded tail gives $e^{0.3081}\le1.362$ and $e^{0.
 \]
 
 \subsection{Choosing the last block}
-If $N\le128 S T^{5/2}$ use $p\le1$. Otherwise prove $\sqrt2+P(\psi_n)\le B(n)=\sqrt{128S}\,n^{5/4}$ by strong induction for positive $n\le T$. The conditions imply $S\ge1$. For $n\le(72S)^2$ use Section 1, since $(16/9)\sqrt n\le128S$, handling $n=1$ separately. In the remaining range
+If $N\le128\cdot S\cdot T^{5/2}$ use $p\le1$. Otherwise prove $\sqrt2+P(\psi_n)\le B(n)=\sqrt{128S}\,n^{5/4}$ by strong induction for positive $n\le T$. The conditions imply $S\ge1$. For $n\le(72S)^2$ use Section 1, since $(16/9)\sqrt n\le128S$, handling $n=1$ separately. In the remaining range
 \[
- (128S(72S)^5)^2<N^2\le2^S .
+ (128\cdot S\cdot (72S)^5)^2<N^2\le M\cdot N\le2^S .
 \]
 This forces $S\ge164$. Starting at $S\ge1$, successively use $2^h\le(128l(72l)^5)^2$ at $(l,h)=(1,75)$, $(75,149)$, $(149,162)$ and $(162,163)$ to deduce $S>h$. Thus $\sqrt n\ge10000$. Choose $b=\lfloor0.242\sqrt n\rfloor$ and $t=n-b$. Then $b\ge2400$, $t>0$, and $\sqrt n-1\le\sqrt t\le\sqrt n$ gives the window of Section 10.
 
@@ -435,10 +435,10 @@ In (P1) use $X\le12.9 S\sqrt t$, $\EE\|A_1\|\le5.2bS$, and (P4). The terms divid
  10.16+0.493\left(6.45+2.829\cdot0.08+\tfrac43\cdot1.029\right)
  \le14.14\le\sqrt{200}.
 \]
-Here $\sqrt{8\cdot12.9}\le10.16$, $\sqrt{8\cdot5.2}\le6.45$, $\sqrt b\le0.493t^{1/4}$, $1/\sqrt S\le0.08$ and $\sqrt{0.9}+0.08\le1.029$. Convexity gives $B(t+b)-B(t)\ge\sqrt{200}\,b\sqrt S\,t^{1/4}$. The induction closes. At $n=T$, square the readout inequality to obtain $Np\le128ST^{5/2}$. \hfill$\square$
+Here $\sqrt{8\cdot12.9}\le10.16$, $\sqrt{8\cdot5.2}\le6.45$, $\sqrt b\le0.493t^{1/4}$, $1/\sqrt S\le0.08$ and $\sqrt{0.9}+0.08\le1.029$. Convexity gives $B(t+b)-B(t)\ge\sqrt{200}\,b\sqrt S\,t^{1/4}$. The induction closes. At $n=T$, square the readout inequality to obtain $N\cdot p\le128\cdot S\cdot T^{5/2}$. \hfill$\square$
 
 \formal{Circuit.diagX\_budget \quad Tradeoff.block\_budget \quad Tradeoff.induction\_on\_blocks}
 \smallskip
-\textbf{Verification.} Run \texttt{lake build} and \texttt{lake env lean Verify128.lean}. The second command prints all three theorems and their axiom dependencies. The proofs use only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\textbf{Verification.} Run \texttt{lake build} and \texttt{lake env lean Verify128.lean}. The second command prints the three rectangular bounds, their square specializations and the axiom dependencies of each. The proofs use only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 \end{document}
 

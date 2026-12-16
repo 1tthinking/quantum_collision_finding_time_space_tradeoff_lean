@@ -17,7 +17,7 @@ open scoped BigOperators
 noncomputable section
 
 namespace Tradeoff
-variable {N T S d m : ℕ}
+variable {M N T S d m : ℕ}
 
 theorem space_pos (hN : 2 ≤ N) (hreg : N^2 ≤ 2^S) : 1 ≤ S := by
   by_contra! h
@@ -27,7 +27,7 @@ theorem space_pos (hN : 2 ≤ N) (hreg : N^2 ≤ 2^S) : 1 ≤ S := by
   omega
 
 theorem short_prefix (hS : 1 ≤ S) (hT : 1 ≤ T) (ht : T ≤ (72*S)^2)
-    (P : Circuit (Fin N) (Fin N) (Fin d) (Fin m) T)
+    (P : Circuit (Fin M) (Fin N) (Fin d) (Fin m) T)
     (init : Fin m → Fin d → ℂ) (hi : ∑ i, mass (init i) ≤ 1) [NeZero N] :
     √2 + P.diagonal init ≤ budget S T := by
   by_cases h : T = 1
@@ -37,7 +37,7 @@ theorem short_prefix (hS : 1 ≤ S) (hT : 1 ≤ T) (ht : T ≤ (72*S)^2)
   exact (P.diagonal_cubic init hi (by omega)).trans (cubic_to_budget S T ht)
 
 theorem from_diagonal [NeZero N]
-    (A : Algorithm (Fin N) (Fin N) (AddressPair (Fin N)) T S)
+    (A : Algorithm (Fin M) (Fin N) (AddressPair (Fin M)) T S)
     (h : √2 + A.circuit.diagonal A.init ≤ budget S T) :
     (N:ℝ)*collisionSuccess A ≤ 128*(S:ℝ)*(T:ℝ)^(5/2:ℝ) := by
   have he : √((N:ℝ)*collisionSuccess A) ≤ √2 + A.circuit.diagonal A.init := by
@@ -45,7 +45,7 @@ theorem from_diagonal [NeZero N]
   rw [← budget_sq]
   exact (Real.sqrt_le_iff.mp (he.trans h)).2
 
-theorem cap [NeZero N] (A : Algorithm (Fin N) (Fin N) (AddressPair (Fin N)) T S)
+theorem cap [NeZero N] (A : Algorithm (Fin M) (Fin N) (AddressPair (Fin M)) T S)
     (h : (N:ℝ) ≤ 128*(S:ℝ)*(T:ℝ)^(5/2:ℝ)) :
     (N:ℝ)*collisionSuccess A ≤ 128*(S:ℝ)*(T:ℝ)^(5/2:ℝ) := by
   have hp : collisionSuccess A ≤ 1 :=
@@ -53,7 +53,7 @@ theorem cap [NeZero N] (A : Algorithm (Fin N) (Fin N) (AddressPair (Fin N)) T S)
   exact (mul_le_of_le_one_right (by positivity) hp).trans h
 
 /-- The three constraints on a nontrivial long prefix, including the charge
-for the two query registers. -/
+for the two query registers. Here N is the range size. -/
 structure Large (N S n : ℕ) : Prop where
   registers : N^2 ≤ 2^S
   queries : (72*S)^2 < n
@@ -67,9 +67,10 @@ structure Window (t b : ℕ) : Prop where
   lower : (2419/10000 : ℝ)*√(t : ℝ) ≤ b
   upper : (b : ℝ) ≤ 2421/10000 * √(t : ℝ)
 
-def BlockGrowth (N S d m : ℕ) : Prop :=
-  ∀ {t b : ℕ} (L : Circuit (Fin N) (Fin N) (Fin d) (Fin m) t)
-    (D : Circuit (Fin N) (Fin N) (Fin d) (Fin m) b)
+/-- The last argument is the domain size. It defaults to the range size. -/
+def BlockGrowth (N S d m : ℕ) (M : ℕ := N) : Prop :=
+  ∀ {t b : ℕ} (L : Circuit (Fin M) (Fin N) (Fin d) (Fin m) t)
+    (D : Circuit (Fin M) (Fin N) (Fin d) (Fin m) b)
     (init : Fin m → Fin d → ℂ), (∑ i, mass (init i)) ≤ 1 →
     Large N S (t+b) → Window t b →
     √2 + L.diagonal init ≤ budget S t →
@@ -77,8 +78,8 @@ def BlockGrowth (N S d m : ℕ) : Prop :=
 
 theorem induction_on_blocks [NeZero N] (hS : 1 ≤ S) (hT : 1 ≤ T) (hreg : N^2 ≤ 2^S)
     (hcap : 128 * (S : ℝ) * (T : ℝ) ^ (5 / 2 : ℝ) < N)
-    (step : BlockGrowth N S d m)
-    (P : Circuit (Fin N) (Fin N) (Fin d) (Fin m) T)
+    (step : BlockGrowth N S d m M)
+    (P : Circuit (Fin M) (Fin N) (Fin d) (Fin m) T)
     (init : Fin m → Fin d → ℂ) (hi : ∑ i, mass (init i) ≤ 1) :
     √2 + P.diagonal init ≤ budget S T := by
   induction T using Nat.strong_induction_on with
@@ -102,11 +103,11 @@ theorem induction_on_blocks [NeZero N] (hS : 1 ≤ S) (hT : 1 ≤ T) (hreg : N^2
 end Tradeoff
 
 open Tradeoff
-variable {N T S : ℕ}
+variable {M N T S : ℕ}
 
 /-- Unconditional short-run and saturation regimes of the 128 bound. -/
 theorem collision_128_small (hN : 2 ≤ N) (hT : 1 ≤ T) (hreg : N^2 ≤ 2^S)
-    (A : Algorithm (Fin N) (Fin N) (AddressPair (Fin N)) T S)
+    (A : Algorithm (Fin M) (Fin N) (AddressPair (Fin M)) T S)
     (h : T ≤ (72*S)^2 ∨ S ≤ 163 ∨ (N:ℝ) ≤ 128*(S:ℝ)*(T:ℝ)^(5/2:ℝ)) :
     (N:ℝ)*collisionSuccess A ≤ 128*(S:ℝ)*(T:ℝ)^(5/2:ℝ) := by
   let _ : NeZero N := ⟨by omega⟩
@@ -122,8 +123,8 @@ theorem collision_128_small (hN : 2 ≤ N) (hT : 1 ≤ T) (hreg : N^2 ≤ 2^S)
 /-- Reduction for arbitrary query counts. The block estimate controls the
 growth of the centered amplitude on long prefixes. -/
 theorem collision_128_of_block_growth (hN : 2 ≤ N) (hT : 1 ≤ T) (hreg : N^2 ≤ 2^S)
-    (A : Algorithm (Fin N) (Fin N) (AddressPair (Fin N)) T S)
-    (step : BlockGrowth N S A.dim A.branches) :
+    (A : Algorithm (Fin M) (Fin N) (AddressPair (Fin M)) T S)
+    (step : BlockGrowth N S A.dim A.branches M) :
     (N:ℝ)*collisionSuccess A ≤ 128*(S:ℝ)*(T:ℝ)^(5/2:ℝ) := by
   let _ : NeZero N := ⟨by omega⟩
   by_cases hc : (N:ℝ) ≤ 128*(S:ℝ)*(T:ℝ)^(5/2:ℝ)
