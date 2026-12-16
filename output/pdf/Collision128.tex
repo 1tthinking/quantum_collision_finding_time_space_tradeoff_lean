@@ -1,0 +1,444 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in,top=0.91in,bottom=0.97in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\definecolor{ink}{HTML}{142F47}
+\definecolor{sea}{HTML}{006460}
+\usepackage{titlesec}
+\titleformat{\section}{\color{ink}\Large\bfseries}{\thesection.}{0.45em}{}
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+\titleformat{\subsection}{\color{sea}\large\bfseries}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\ifdefined\barepages
+\pagestyle{empty}
+\else
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{sea}\footnotesize QUANTUM COLLISION FINDING}
+\fancyhead[R]{\color{ink}\footnotesize LEAN 4.36.0}
+\fancyfoot[R]{\color{ink}\footnotesize\thepage}
+\fi
+\newcommand{\EE}{\mathbb E}
+\usepackage[colorlinks=true,linkcolor=sea,urlcolor=sea,pdftitle={A 128 bound for quantum collision finding}]{hyperref}
+\newcommand{\formal}[1]{\par\smallskip{\footnotesize\color{sea}\textbf{Lean}\enspace\texttt{#1}}\par}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\arcosh}{\operatorname{arcosh}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\raggedbottom
+{\color{ink}\fontsize{23}{27}\selectfont\bfseries A 128 bound for quantum collision finding\par}
+\smallskip
+{\color{sea}\large A proof companion to \texttt{Collision.collision\_128}\par}
+\smallskip
+\textbf{Theorem.} Let $N\ge2$, $T\ge1$, and $S$ be integers with $N^2\le 2^S$. Let $G$ be uniform among functions $[N]\to[N]$. If a circuit with $T$ query slots and accessible dimension $d\le2^S$ reports distinct addresses with equal values with average probability $p$, then
+\[
+\boxed{\displaystyle Np\le128\,S\,T^{5/2}}\qquad
+\text{and hence}\qquad ST^{5/2}\ge\frac{p}{128}\,N.
+\]
+For $p\ge2/3$ the lower bound is $N/192$. The numerical hypothesis $N^2\le2^S$ charges space for both an address and an answer. It is explicit in the theorem. The circuit definition on its own only requires room for an address.
+
+\textbf{Model.} Each query permutes the accessible basis within each active address sector according to the word at that address. A skip sector acts as the identity. This includes coherent XOR access. Between queries a finite family of Kraus maps $K_\ell$ has $\sum_\ell K_\ell^*K_\ell\preceq I$. We keep inaccessible histories in an orthogonal direct sum, so that the work maps are contractions. The initial state has total squared norm at most one. A final instrument reports an ordered pair of distinct addresses. Missing mass is failure.
+
+\section{Centering and short prefixes}
+Write $G_i=G^{(i,y)}$, $G_{ij}=G^{(i,y)(j,y)}$ for replacements by a common independent uniform $y$. Write $\Delta_i^yf(G)=f(G_i)-f(G)$, $E_i$ for averaging the old cell and $Q_i=I-E_i$. For the full state $f$ define
+\[
+ P(f)^2=\tfrac12\sum_{i\ne j}\EE_{G,y}\|(Q_iQ_j f)(G_{ij})\|^2.
+\]
+Conditioning on a reported pair's equality gives its success contribution times $N$ by sampling $G_{ij}$. Expand $I=(E_i+Q_i)(E_j+Q_j)$ there. The constant part is orthogonal in $y$ to the two single-cell parts. Their sum costs at most twice their original squared norms. Before replacement these three components are orthogonal. Summing over reports therefore costs at most $2$. The double-centered terms for the two orders of each pair cost at most its full squared norm by contractivity of readout. Thus $\sqrt{Np}\le\sqrt2+P(f)$.
+
+After $r$ queries $\psi_r$ has degree at most $r$ in cell indicators. In the orthogonal decomposition by centered sets, $\sum_j\|Q_j\psi_r\|_2^2\le r$. At the next query the new terms for $i,j$ are $E_i[(\Delta_i^y O)(Q_j\psi_r)(G_j)]$ and the reverse orientation. Their sectors are orthogonal, and $\|\Delta_i^y O\,v\|\le2\|\Pi_i v\|$ for the active projection $\Pi_i$. Jensen's inequality and summation give a squared cost at most $4r$. For $n\ge2$, concavity of the square root bounds the trapezoidal sum and gives
+\[
+\sqrt2+P(\psi_n)\le\sqrt2+2\sum_{r<n}\sqrt r\le \sqrt2+\tfrac43n^{3/2}-\sqrt n\le\tfrac43n^{3/2}.
+\]
+At $n=1$ the progress is zero.
+\formal{Algorithm.extract\_diagonal \quad Circuit.diagonal\_cubic \quad Tradeoff.short\_prefix}
+\newpage
+\section{Progress through one block}
+For a block $V$ of length $b$ and input dimension $d\le 2^S$, let $V_r$ denote its first $r$ queries and $V_{>s}$ the suffix after query $s$, with fixed work maps understood. Write $V_r^{\neg j}$ for the same circuit projecting out active queries to $j$ and $\Pi_j$ for the active address-$j$ projection. Put $|M|^2=M^*M$. Let
+\[
+\begin{aligned}
+R_{ji}(G,y)&=\Delta_i^y V(G)-\Delta_i^y V^{\neg j}(G),\\
+D_{ji}(G,y)&=\sum_{s=1}^b V_{>s}(G_i)\Delta_i^y O(G)V_{s-1}^{\neg j}(G),\\
+B_{ji}(G,y)&=\frac{D_{ji}(G,y)-\Delta_i^y V^{\neg j}(G)}{2b}.
+\end{aligned}
+\]
+For fixed $j,G,y$, the stack of $B_{ji}$ over $i\ne j$ has norm at most $2$. Each of the two differences before division costs at most $2b$ by summing the $b$ slots, using disjoint $i$ sectors within a slot.
+
+With $\Delta_{ij}^y=\Delta_i^y\Delta_j^y$, the block product identity is
+\[
+\begin{aligned}
+\Delta_{ij}^y(V\psi) - V(G_{ij})\Delta_{ij}^y\psi
+={}&-(\Delta_{ij}^yV)\psi \\
+&+\sum_{\mathrm{sym}}
+\big[(\Delta_i^y V^{\neg j})\Delta_j^y\psi+
+ R_{ji}(G_j,y)\psi(G_j)-R_{ji}(G,y)\psi(G)\big].
+\end{aligned}
+\]
+Sum over both orientations. Use $R_{ji}(G_j,y)-R_{ji}(G,y)=\Delta_{ij}^y V(G)$. Average both sides over $E_iE_j$ and use the triangle inequality on unordered pairs. Propagation costs at most $P(\psi)$. For the filtered term, first use $E_j\Delta_j^y\psi=(Q_j\psi)(G_j)$ exactly. Then Jensen in $E_i$ gives cost $2b\sqrt{2X}$ for both orientations, where
+\[
+X=\sum_{i\ne j}\mathbb E_{G,y}\| (2b)^{-1}(\Delta_i^y V^{\neg j})(G)(Q_j\psi)(G_j)\|^2.
+\]
+After replacing $G_j$ by a uniform table, $4b^2X$ is precisely \texttt{diagX}.
+
+Define
+\[
+L_r(G)=\sum_i\mathbb E_y |\Delta_i^y V_r(G)|^2,
+\qquad
+A_1(G)=\sum_{i\ne j}|B_{ji}(G,G(j))|^2.
+\]
+For the mixed difference of $V$, the new sources $\Delta_i O\,\Delta_j V_r$ and $\Delta_j O\,\Delta_i V_r$ lie in orthogonal address sectors. Summing over unordered pairs and using $\|\Delta_i O v\|\le2\|\Pi_i v\|$ gives a total norm at most $2\sum_{r<b}\sqrt{\mathbb E\|L_r\|}$ for this term. For $R_{ji}(G,y)\psi(G)$, the erasure estimate on the next page gives total norm at most $2b\sqrt{2b}$ for both orientations.
+
+Finally,
+\[
+R_{ji}(G_j,y)=2b B_{ji}(G_j,y)+
+\sum_{s=1}^b V_{>s}(G_{ij})\Delta_i^y O(G)
+ (V_{s-1}(G_j)-V_{s-1}^{\neg j}(G)).
+\]
+The first term applied to $\psi(G_j)$ costs at most $2b\sqrt{2\mathbb E\|A_1\|}$ by changing variables to the uniform $G_j$ in each squared norm. In the sum, the two orientations are again orthogonal at slot $s$. Change variables to $G_j$ after summing the squared projections over $i\ne j$. Erasing the active $j$ sector increases the squared gap by at most the original mass at $j$, which gives
+$\sum_j\|(V_r(G)-V_r^{\neg j}(G))v\|^2\le r\|v\|^2$.
+Thus the second term costs at most $2\sum_{r<b}\sqrt r$. Altogether
+\[
+P(V\psi)-P(\psi)\le
+2b\sqrt2\left(\sqrt X + \sqrt{\mathbb E\|A_1\|}+\sqrt b\right)
++2\sum_{r<b}\left(\sqrt{\mathbb E\|L_r\|}+\sqrt r\right).
+\tag{P1}
+\]
+
+\formal{Circuit.diagonal\_append \quad Circuit.diagA\_le \quad Circuit.diagLoad\_le}
+\newpage
+\section{Bounding the revisit matrices}
+Let $M=\sum_i Q_i$ denote the degree operator on the uniform oracle space. Take a vector function $g$ with $\|g\|_2=1$, and write $q=\langle g,Mg\rangle$. All quadratic forms in this section include the oracle average. For every pointwise contraction $U(G)$ of degree at most $r$,
+\[
+ \langle Ug,MUg\rangle\le q+r,\qquad
+ \sum_i\EE_{G,y}\|(\Delta_i^y U)g\|^2
+ \le 2(\sqrt{q+r}+\sqrt q)^2\le8q+4r .
+ \tag{P2}
+\]
+The degree-energy bound follows by summing $\|1_{M\ge k}Ug\|_2^2\le\|1_{M\ge k-r}g\|_2^2$ over $k\ge1$. For the difference bound, expand $(\Delta_i^y U)g=\Delta_i^y(Ug)-U(G_i)\Delta_i^y g$ and use $\EE_{G,y}\|\Delta_i^y f\|^2=2\|Q_i f\|_2^2$. Finish with $2\sqrt{q(q+r)}\le2q+r$.
+
+\subsection{A bound valid for arbitrary degrees}
+Define $A_0(G)=\sum_{i\ne j}\mathbb E_y |B_{ji}(G_j,y)|^2$. To estimate this, record the first hit at $j$ by
+\[
+H_j(G)=\bigoplus_{s=1}^b \Pi_j V_{s-1}^{\neg j}(G).
+\]
+It ignores $G(j)$ and has degree at most $b-1$. For full and filtered pre-query vectors $v,w$,
+\[
+\|\Pi_j w\|^2+2\|v-(I-\Pi_j)w\|^2\le 2\|v-w\|^2+4\|\Pi_j v\|^2.
+\]
+Work maps contract the gap. Sum over slots and $j$ to see that $H=(2\sqrt b)^{-1}\bigoplus_j H_j$ is a contraction.
+The definition of $B$ inserts a change at $i$ with $j$ excluded before that change, and subtracts the version with $j$ also excluded afterwards. Telescoping at the first subsequent hit to $j$ gives
+\[
+2b B_{ji}(G_j,y)=
+\sum_{s=1}^b V_{>s}(G_{ij})O_{G_{ij}}\Pi_j (\Delta_i^y V_{s-1}^{\neg j})(G).
+\]
+Cauchy over $s$ and the bound for $H$ above show that
+\[
+\langle g,A_0g\rangle
+\le \sum_i\mathbb E_{G,y}\|(\Delta_i^y H)g\|^2\le 8q+4b.
+\]
+
+The first-hit identity above follows by splitting each term of $D_{ji}$ at its first active $j$ after the difference at $i$. All earlier queries exclude $j$. Summing over the slot at which the difference acts yields the telescoping expansion of $\Delta_i^y V_{s-1}^{\neg j}$.
+
+Exchanging $G(j)$ with $y$ in the quadratic form for $A_1$, split $g(G_j)=(E_jg)(G)+(Q_jg)(G_j)$. The first part contributes at most $\sqrt{\langle g,A_0g\rangle}$ in norm by conditional Jensen, since $B_{ji}(G_j,y)$ ignores the old $G(j)$. The second costs at most $2\sqrt q$ by the stack bound. Consequently
+\[
+ A_0\preceq 8M+4bI,\qquad
+ \sqrt{\langle g,A_1g\rangle}\le\sqrt{\langle g,A_0g\rangle}+2\sqrt q.
+ \tag{P3}
+\]
+Both $A_0$ and $A_1$ have degree at most $2b$. In $B_{ji}(G,G(j))$, each query sector depends on at most one oracle value, including sectors supplying $G(j)$ instead of $G(i)$.
+
+\subsection{Erasing a return}
+To see $\sum_{j,i}\|R_{ji}(G,y)v\|^2\le4b^3\|v\|^2$, expand each single change at its first changed slot $s$. For a fixed $s$, insert $\Delta_i^y O/2$ there, keep $i$ in a direct sum, and use the updated table in later slots. This remains a contraction by the disjoint supports of the sectors. Erasing $j$ in the same construction gives the corresponding filtered terms. The gap inequality of Section 2 bounds their total squared difference over $j,i$ by $b\|v\|^2$. Summing the $b$ slots by Cauchy and restoring the factor two proves the claim.
+\formal{Circuit.revisit\_cost \quad Circuit.stop\_contraction \quad SignedLift.P2}
+\newpage
+\section{Taking the operator norm}
+We first estimate the test averaged over a fresh value.
+\[
+\mathbb E\|A_0\|\le
+\left(\sqrt b+\frac1b\sum_{r<b}\sqrt{\mathbb E\|L_r\|+r}\right)^2.
+\tag{P5}
+\]
+To see this, fix an arbitrary pointwise unit vector $g(G)$. For the first $r$ slots, compare $D_{ji,r}(G_j,y)$, defined as $D_{ji}$ with the block shortened to $r$, with $\Delta_i^y V_r(G)$. In passing to slot $r+1$ their difference propagates by $O_{G_{ij}}$ and acquires the two sources
+\[
+(\Delta_j^y O)(G)(\Delta_i^y V_r)(G)
+\quad\text{and}\quad
+(\Delta_i^y O)(G)\big(V_r^{\neg j}(G)-V_r(G)\big),
+\]
+up to a common work contraction. The sources lie in orthogonal address sectors. After acting on $g(G)$, summing over ordered pairs and averaging, their combined squared norm is at most $4(\mathbb E\|L_r\|+r)$ by the active address bound and the projection inequality. Summing the norms over slots bounds the final difference. To replace $\Delta_i^y V(G)$ by $\Delta_i^y V^{\neg j}(G)$ costs at most $2b\sqrt b$ by the erasure estimate. Divide by $2b$, then choose $g(G)$ to be a top eigenvector of $A_0(G)$ to obtain (P5).
+
+\subsection{Lifting a signed difference}
+For $\lambda=5/4$ put
+\[
+C=A_1-(1+\lambda)A_0,\qquad
+u=4(1+1/\lambda),\qquad v=8(1+\lambda).
+\]
+Equation (P3) gives $\langle g,A_1g\rangle\le(\sqrt{\langle g,A_0g\rangle}+2\sqrt q)^2$ for $\|g\|_2=1$. Young's inequality and $0\preceq A_0\preceq8M+4bI$ therefore give
+\[
+-v(M+(b/2)I)\preceq C\preceq u M .
+\]
+Use $\mathcal K=\lceil M/(2b)\rceil$, $J=(-1)^{\mathcal K}$ by functional calculus. Multiplication by $C$ changes the $\mathcal K$ index by at most one, by the degree bound and self-adjointness. In the Hermitian part of $e^{s\mathcal K}Ce^{-s\mathcal K}$ the diagonal blocks are unchanged and the two adjacent bands gain a factor $\cosh s$. For $D(s)=u\cosh^2(s/2)+v\sinh^2(s/2)$, the Hermitian part of $e^{s\mathcal K}Ce^{-s\mathcal K}$ equals
+\[
+\cosh^2(s/2)C-\sinh^2(s/2)JCJ
+\preceq 2bD(s)\mathcal K + (bv/2)\sinh^2(s/2)I .
+\]
+Take $h(x)=e^{s(x)\mathcal K}e^{xC}g_0$ with constant unit input $g_0$, $s(0)=\gamma>0$, $s'=-2bD(s)$. Then
+\[
+\partial_x\log\|h(x)\|_2^2\le bv\sinh^2(s/2).
+\]
+The time at which $s=0$ is $I_\gamma/(2b)$, where
+\[
+I_\gamma=\int_0^\gamma\frac{ds}{D(s)}
+=\frac{2\arctan(\sqrt{v/u}\tanh(\gamma/2))}{\sqrt{uv}}.
+\]
+The integrated right side is
+\[
+R_\gamma=\frac v2\int_0^\gamma\frac{\sinh^2(s/2)}{D(s)}\,ds
+=\frac{v}{2(u+v)}(\gamma-uI_\gamma).
+\]
+Take $\gamma=2\ln16$. The primitive gives $I_\gamma\ge0.176$, $R_\gamma\le1.6$. Summing over a real orthonormal basis gives $\EE\Tr_{\R}\exp(I_\gamma C/b)\le2d\,e^{R_\gamma}$. Put $\theta=\|A_1\|-\frac94\|A_0\|$. Then $\theta\le\max(0,\lambda_{\max}(C))$. Jensen gives
+\[
+ e^{I_\gamma\EE\theta/b}\le 1+2d\,e^{R_\gamma}\le 2^{S+2}e^{1.6}.
+\]
+For $S\ge164$, $((S+2)\ln2+1.6)/0.176\le4.05S$. Thus
+\[
+\EE\|A_1\|\le\tfrac94\EE\|A_0\|+4.05bS.\tag{P6}
+\]
+\formal{Circuit.diagA0\_budget \quad SignedLift.norm\_bound \quad Tradeoff.signed\_parameters}
+\newpage
+\section{A scalar derivative estimate}
+The next two sections supply the analytic input for both the fresh and the masked estimates. All logarithms are natural. Let $\mu_i\ge0$ have sum at most one on a finite set. Suppose $f_i$ is entire, $f_i(0)=1$ and $f_i(x)\in[-1,1]$ for $x\le0$. For $L\ge2$, $a_0>0$, assume
+\[
+ \sum_i\mu_i |f_i(z)|^2\le e^{2(L-1+a_0\Phi(z))}.
+\]
+We will prove
+\[
+ \sum_i\mu_i\,2\re f_i'(0)\le
+ \begin{cases}
+    16a_0 L/\pi,&\Phi(z)=|z|,\\
+    8a_0 L/\pi,&\Phi(z)=(\re z)_+ .
+ \end{cases}\tag{D}
+\]
+The second case is used with total mass one. Lean states both versions for any nonnegative lower bounds on the individual doubled derivatives.
+
+\subsection{The height of a complex number}
+Define
+\[
+ h(z)=\arcosh\frac{|z+1|+|z-1|}{2},
+ \qquad U(z)=\left(\sum_i\mu_i h(f_i(z))^2\right)^{1/2}.
+\]
+The height vanishes on $[-1,1]$ and $h(\cosh z)=|\re z|$, by expanding $\cosh z\pm1=(e^z\pm1)^2/(2e^z)$. It has a local lower support at each point by the real part of a holomorphic function. Use zero at height zero. Else choose a preimage of positive real part under $\cosh$, whose derivative is then nonzero, and use its local inverse. The same support property holds for $U$. At $z_0$ of positive $U$, add the composed supports with weights $\mu_i h(f_i(z_0))/U(z_0)$ and use Cauchy. At zero use the zero function.
+
+For $B=L+a_0\Phi(z)$, we have $U(z)\le B$. Indeed, the parallelogram law gives $e^{2h(v)}\le4(1+|v|^2)$, so
+\[
+ \sum_i\mu_i e^{2h(f_i(z))}\le4(1+e^{2(B-1)})\le e^{2B},
+\]
+using $e^2\ge7$ and $B\ge2$. For $u\ge0$,
+\[
+ u^2\le B^2-B+B e^{2(u-B)}.
+\]
+For $u\le B-1$ the first two terms suffice. For $u\ge B-1$ use $e^{u-B}\ge1+u-B$ and $(B-1)(u-B)^2\ge0$. Summation proves the assertion.
+
+\subsection{Comparison on a strip}
+A continuous function with local lower supports as above satisfies the maximum principle on a compact rectangle. Otherwise take a rightmost positive maximum with nonpositive boundary values. The exponential of its support has a local maximum of modulus, hence constant modulus nearby. This forces the original function to attain its maximum farther right.
+
+Take $0<a\le\pi/4$, $0\le x=\re z\le a$, $y=\im z$. If $w,g$ are analytic near the strip, $U(w(z))-\re g(z)$ has the same support property. Suppose it is nonpositive on both vertical edges and bounded above by $M e^{2|y|}$. Subtract $\eta\re\cos(3(z-a/2))$ for $\eta>0$. The correction is at least $\eta\cos(3a/2)\cosh(3y)$, so the difference is nonpositive on sufficiently high and low horizontal edges. Compare on the resulting rectangle and let $\eta\downarrow0$.
+\formal{Tradeoff.height\_support \quad meanH\_bound \quad support\_max \quad strip\_max}
+\newpage
+\section{The two changes of variable}
+In each comparison $w(0)=g(0)=0$, and both functions are real for real arguments near zero. Put $A=\lim_{x\downarrow0}w(x)/x^2>0$, $D=\lim_{x\downarrow0}g(x)/x$. The conclusion $U(w(x))\le g(x)$ implies
+\[
+ A\sum_i\mu_i\,2\re f_i'(0)\le D^2.
+\]
+Indeed $\re v\le\cosh h(v)\le e^{h(v)^2/2}$. Near zero all $\re f_i(w(x))$ are positive. Bound $\sum_i2\mu_i\ln\re f_i(w(x))$ by $U(w(x))^2$, divide by $x^2$ and pass to the limit using the derivative of the logarithm.
+
+\subsection{Radial growth}
+For $\Phi(z)=|z|$ take $a=\pi/4$ and
+\[
+ w(z)=A\sin^2z,\qquad g(z)=Lz/a+(a_0A/2)\sin(2z).
+\]
+On $x=0$, $w$ is nonpositive real and $\re g=0$. On $x=a$ use $|w|=A(\cosh(2y)-\cos(2x))/2$ to obtain $L+a_0|w|=\re g$. Everywhere in the strip $\re g\ge0$ and $|w|\le A\cosh(2y)/2$. The comparison applies. Thus $D=L/a+a_0A$, and $A=L/(a a_0)$ gives $D^2/A=16a_0L/\pi$.
+
+\subsection{Growth in the positive real direction}
+For $\Phi(z)=(\re z)_+$ take $0<a<\pi/4$ and
+\[
+ w(z)=\tfrac A4\big(\sec(2z)-\cos(2z)\big),\qquad
+ g(z)=Lz/a+\tfrac{a_0A}4\tan(2z).
+\]
+There are no poles on this strip. At $x=0$ the same edge conditions hold. Throughout the strip,
+\[
+ \big(\re(\sec(2z)-\cos(2z))\big)_+\le\re\tan(2z).
+\]
+To check this multiply by $|\cos(2z)|^2=\cos^2(2x)+\sinh^2(2y)$ and divide by $\cos(2x)>0$. With $s=\sin(2x)\in[0,1]$ and $c=\cosh(2y)\ge1$, it suffices that $c(s^2-(c^2-1))\le s$. This follows from $s^2\le s$ and $(c-1)s^2\le c(c^2-1)$. Hence the difference $U(w(z))-\re g(z)$ is bounded by $L(1-x/a)$, as needed on the right edge and at infinity. Now $D=L/a+a_0 A/2$. Choose $A=2L/(a a_0)$ and let $a\uparrow\pi/4$ to obtain the second coefficient in (D).
+
+\subsection{Why two coefficients appear}
+Under a uniform replacement, growth at a complex argument can be controlled by its real part through orthogonality of degrees. A replacement chosen after seeing the table needs a bound uniform over weights. For that bound the modulus of the argument enters, and the radial comparison costs a factor of two.
+\formal{Tradeoff.meanH\_slope \quad sec\_le\_tan \quad weighted\_derivative \quad unweighted\_derivative}
+\newpage
+\section{From query segments to entire functions}
+For a segment $V$ of length $r$ complete each work instrument to an isometry. Stack its original branches and put the positive square root of $I-\sum_\ell K_\ell^*K_\ell$ in a separate lost sector. Later queries skip that sector. This gives an isometry $W(G)$ on the original input space. The live output equals $V(G)$, so differences of $V$ have norm at most the corresponding differences of $W$. The input dimension in the following trace estimates remains $d$.
+
+Fix a table $G$, a unit input $v$ and a nonnegative label weight $w$ of positive mean $m$. Use the real overlap $p_G(H)=\re\langle W(G)v,W(H)v\rangle$. Define
+\[
+ P_z(a,y)=e^{mz}\mathbf1_{a=y}+(1-e^{mz})\,\frac{w(y)}{mN},
+ \qquad f_G(z)=\sum_H p_G(H)\prod_i P_z(G(i),H(i)).
+\]
+This is entire and equals one at zero. For $z\le0$ real it is a convex average of numbers in $[-1,1]$. Differentiating the product at zero gives
+\[
+ 2\re f_G'(0)=\sum_i\EE_y w(y)\|\Delta_i^y W(G)v\|^2
+ \ge \sum_i\EE_y w(y)\|\Delta_i^y V(G)v\|^2 .
+\]
+Write $T_z$ for the product of these cell operators, holding $w$ fixed. Taking the real part before applying $T_z$ amounts to averaging a complex overlap and the conjugate of its value at $\bar z$. Thus $|f_G(z)|^2$ is bounded by the average of $\|(T_zW)(G)v\|^2$ and $\|(T_{\bar z}W)(G)v\|^2$. Each is at most the squared Hilbert--Schmidt norm of the corresponding operator, even if $v$ depends on $G$.
+
+\subsection{Uniform replacement}
+With $w=1$ we have $P_z=E+e^z Q$ on each cell. Split each column of $W$ into orthogonal centered components indexed by sets of cells. A component of size $k$ acquires $e^{kz}$ and vanishes for $k>r$ by the query degree bound. Thus $\EE_G |f_G(z)|^2\le d\,e^{2r(\re z)_+}$. Take a top unit vector of $L_r(G)$ from Section 2. Using (D) with $L=0.353 S\ge 1+\frac12 S\ln2$ for $S\ge164$ gives, for $r>0$,
+\[
+ \EE\|L_r\|\le 8rL/\pi\le0.9r S. \tag{P4}
+\]
+For $r=0$ the operator is zero. In (P5) we may now use $1/\sqrt S\le0.079$, $\sqrt{0.9+1/S}\le0.952$ and $\sum_{r<b}\sqrt r\le(2/3)b\sqrt b$. This gives
+\[
+ \EE\|A_0\|\le (0.079+\tfrac23\cdot0.952)^2 bS\le0.51bS.
+\]
+Consequently (P6) gives $\EE\|A_1\|\le(2.25\cdot0.51+4.05)bS\le5.2bS$.
+\formal{Circuit.dilated\_change \quad HiddenLift.probe\_change \quad Circuit.diagLoad\_budget}
+\newpage
+\section{Weights chosen after observing the table}
+For a segment of length $b>0$ define the test $F_G(y)=(4b^2)^{-1}\sum_i|\Delta_i^yV(G)|^2$. It lies between zero and $I$ by the disjoint-sector estimate of Section 2. Choose a unit vector $v_G$ maximizing
+\[
+ \epsilon_G=\left(\EE_y a_G(y)^2\right)^{1/2},\qquad a_G(y)=\langle v_G,F_G(y)v_G\rangle.
+\]
+Compactness gives a maximizer. Decomposing a density matrix $\sigma$ into pure states and using convexity shows $\EE_y(\Tr\sigma F_G(y))^2\le\epsilon_G^2$.
+
+\subsection{Sixteen possible means}
+For $\epsilon_G>0$ put $u=a_G/\epsilon_G$ and write $\EE u=\sin\theta$, $0\le\theta\le\pi/2$. Round $\theta$ up to $\phi=j\pi/32$, $1\le j\le16$, with $\phi-\theta\le\pi/32$. Use
+\[
+ w=\sin\phi+\frac{\cos\phi}{\cos\theta}(u-\sin\theta).
+\]
+If $\theta=\pi/2$ or $\epsilon_G=0$, take $\phi=\pi/2$ and $w=1$. The coefficient of $u$ and the constant term are nonnegative. We obtain $\EE w=\sin\phi$, $\EE w^2\le1$ and $\EE wa_G\ge0.995\epsilon_G$ from $\cos(\phi-\theta)\ge1-(0.1)^2/2$. Therefore $2\re f_G'(0)\ge4b^2\cdot0.995\epsilon_G$.
+
+\subsection{A common space for each mean}
+Fix one mean $m$ and any finite family $(w_\alpha)$ with this mean and second moments at most one. Let $0<\rho<1$, $k=\sqrt{1-(\rho m)^2}$ and $r_\alpha=\rho(w_\alpha-m)/k$. Then $\EE r_\alpha=0$ and $\|r_\alpha\|_2\le\rho$ in uniform $L^2$. Take vectors $e_\alpha$ with Gram matrix
+\[
+ K_{\alpha\beta}=(1-\langle r_\alpha,r_\beta\rangle)^{-1}.
+\]
+Positivity follows by the geometric series of entrywise powers of the Gram matrix of the $r_\alpha$. The Gram matrix of $r_\alpha\otimes e_\alpha$ is $K-\mathbf1\mathbf1^*$. Thus there is a contraction $J$ sending $e_\alpha$ to $r_\alpha\otimes e_\alpha$, and a vector $e$ of norm at most one with $\langle e_\alpha,e\rangle=1$. Indeed both claims follow from domination of Gram matrices, extending the maps by zero on the orthogonal complement. Also $\|e_\alpha\|^2\le(1-\rho^2)^{-1}$.
+
+Write a vector-valued cell function as its mean $u$ and centered part $v$. Apply the map
+\[
+ (u,v)\longmapsto
+ \left(u+\frac{1-e^{mz}}{\rho m} kJ^*v,\ e^{mz}v\right).
+\]
+Evaluation against $e_\alpha$ gives precisely the scalar $P_z$ with weight $w_\alpha$. For $tz$ in place of $z$, the squared norm has logarithmic growth rate at most $m\re z+|z|/\rho$. Indeed its derivative is bounded by the quadratic form in the two current norms with diagonal entries $0,2m\re z$ and off-diagonal $k|z|/\rho$. Its largest eigenvalue is at most $m\re z+|z|/\rho$ since $(\rho m)^2+k^2=1$.
+\formal{Circuit.attainMoment \quad HiddenLift.roundWeight \quad frameExists \quad cellLiftExists}
+\newpage
+\section{Simultaneous growth and masking}
+\subsection{Conjugating a query}
+For weights with common mean $m$, write $B_z$ for the map on the previous page. Its squared norm is at most $\exp(m\re z+|z|/\rho)$. Use the table $G$ itself to index the chosen weights, but keep the evaluation index $\alpha$ fixed while running the lifted circuit. Start each constant input column with the vector $e$. In the sector querying address $i$, apply $B_{-z}$ on cell $i$, then the original controlled permutation, then $B_z$ on cell $i$. A skip sector needs no change. The squared norm cost is at most $e^{2|z|/\rho}$.
+
+Evaluating at $e_\alpha$ yields the query conjugated by the full scalar refresh $T_z$ for $w_\alpha$. Indeed $P_{-z}$ inverts $P_z$ since the weighted averaging operator is a projection, and refreshes on the other cells commute with this sector. Fixed work maps pass through unchanged. This proves the claim inductively for the entire segment without requiring the lifted cell maps to commute.
+
+Only now evaluate at $\alpha=G$. The evaluation cost in squared norm is at most $(1-\rho^2)^{-1}$. Sum over the $d$ input columns and use the overlap bound of Section 7. To include all sixteen means, extend each bin to all tables by using the constant weight $m$ off the bin. Bound the selected squared value by the sum over bins. We get
+\[
+ \EE_G |f_G(z)|^2\le \frac{16d}{1-\rho^2}\exp(2b|z|/\rho). \tag{W}
+\]
+This applies to any fixed filtered segment. The dilation handles its loss of mass.
+
+\subsection{The phase distribution}
+Let $0<\delta<1$, $c=(1-\delta)/(1+\delta)$. Independently for each address use the value zero with probability $\delta$ and otherwise a unit phase. Use the following unconditional density on the circle relative to uniform angle,
+\[
+ \frac{1-c^2}{|\zeta-c|^2}-\delta .
+\]
+It is nonnegative by $(1-c)/(1+c)=\delta$. The Poisson formula gives $\EE Z^k=c^k$ for positive integers $k$, and the total mass including zero is one. Only moments through $b$ are needed. Take a finite convex combination of phases matching their real and imaginary parts by compactness of the convex hull and finite-dimensional Carathéodory. Keep the zero atom separate.
+
+Write $U=\{i:Z_i=0\}$. Multiply each active sector by its $Z_i$ in all $b$ slots, and each skip sector by $c$, to obtain $V_Z$. This is a physical contraction and ignores the values on $U$. Conditional on $j\in U$, paths hitting $j$ vanish. All others have mean multiplier $c^b$, even if they revisit addresses. For $X$ in Section 2, put $\chi_j=Q_j\psi$ and use $F$ of Section 8 for $V_Z$. Tensor $F$ with the identity on the prefix histories. Jensen conditional on $j\in U$ gives
+\[
+ X\le\frac{c^{-2b}}{\delta}\EE_{Z,G}
+ \sum_{j\in U}\langle\chi_j(G),F_G(G(j))\chi_j(G)\rangle.\tag{M}
+\]
+\formal{HiddenLift.adaptiveSegment \quad Circuit.scalarWitness \quad Circuit.sharpDiagX}
+\newpage
+\section{Charging the hidden coordinates}
+For this section suppose $S\ge164$, $b\ge2400$, and
+\[
+ 0.2419\sqrt t\le b\le0.2421\sqrt t,\qquad
+ 128S(t+b)^{5/2}<N,\qquad N^2\le2^S .
+\]
+Use $\delta=0.077/b$, $\rho=0.985$, $L=0.407 S$. For any tilt $0\le q(Z,G)\le1$ with $\EE q\le\delta$, apply (D) to the joint distribution weighted by $q/\delta$. Its mass is at most one. In (W) the new prefactor satisfies
+\[
+ \frac{16d}{\delta(1-\rho^2)}
+ \le 2^S\,2^9(4\sqrt t)\le e^{2(L-1)} .
+\]
+For the last inequality, $(4\sqrt t)^5\le N$ since $4^5\le128 S$. Hence $\ln(4\sqrt t)\le S\ln2/10$ and $(1.1S+9)\ln2\le2(0.407S-1)$. Using $a_0=b/\rho$ and the rounded derivative lower bound gives
+\[
+ \EE[q\epsilon]\le\delta\,\frac{4L}{0.995\pi\rho b}\le\delta\,u,\qquad u=0.53 S/b. \tag{H1}
+\]
+We may minimize the valid moment bounds over tables giving the same label maps. This only decreases the left side and makes the bound independent of hidden inputs.
+
+\subsection{Drift of the prefix}
+Condition on the mask and revealed cells. Split the prefix vector into components $g_A$ centered on precisely $A\subseteq U$. For fixed $j$, the terms of $\chi_j$ have $j\in A$. Cross terms in (M) vanish on averaging over another hidden cell where the sets differ. The resulting test on $g_A$ is $W_A=\sum_{j\in A} F_G(G(j))$. Its norm is at most $\ln(d)/\beta+\phi_A$, with $\beta>0$ and
+\[
+ \phi_A=\beta^{-1}\ln\!\left(d^{-1}\Tr e^{\beta W_A}\right).
+\]
+Track $\EE\sum_A\phi_A\|g_A\|^2$ through the prefix. It starts at zero. For a hidden query to $j$, pair $B$ with $B\cup\{j\}$, $j\notin B$. Holding the other cells fixed, let $h(y)$ be the increment in $\phi$ at $G(j)=y$. Trace monotonicity gives $h\ge0$. Golden--Thompson, $e^{\beta F}\preceq I+(e^\beta-1)F$ and $\ln(1+x)\le x$ give
+\[
+ 0\le h(y)\le c_\beta\Tr(\sigma F_G(y)),\quad
+ \sigma=\frac{e^{\beta W_B}}{\Tr e^{\beta W_B}},\quad
+ c_\beta=\frac{e^\beta-1}{\beta},\quad \|h\|_2\le c_\beta\epsilon .
+\]
+In that sector put $v(y)=\Pi_j(g_B+g_{B\cup\{j\}}(y))$, $a=\EE_y\|v(y)\|^2$ and $\bar v=\EE v$. The query preserves pointwise norms. To bound the change of $\EE h\|v-\bar v\|^2$, subtract the invariant $\EE h(\|v\|^2-a/2)$. The residual factor is
+\[
+ \|v-\bar v\|^2-\|v\|^2+a/2
+ =a/2-\|\bar v\|^2-2\re\langle v-\bar v,\bar v\rangle .
+\]
+Its squared mean norm is at most $(a/2-\|\bar v\|^2)^2+4\|\bar v\|^2(a-\|\bar v\|^2)\le a^2$. Cauchy before and after bounds the increase by $2c_\beta\epsilon a$.
+\formal{Tradeoff.tilt \quad HiddenDatabase.sharpQueryDrift \quad sharpEffectMoment}
+\newpage
+\section{Closing the induction}
+Sum the drift over component pairs and query sectors. By Parseval the sum of the masses $a$ equals the conditional mean of $q=\sum_{j\in U}\|\Pi_j\psi_r(G)\|^2\in[0,1]$. Its mean is at most $\delta$. Indeed the prefix never sees the mask, and each active address is hidden with probability $\delta$. Other sectors leave the potential unchanged and work contractions cannot increase it. By (H1) the total drift through $t$ slots is at most $2c_\beta\delta t u$. From (M),
+\[
+ X\le c^{-2b}\left(\frac{\ln d}{\beta\delta}+2c_\beta t u\right).
+\]
+Take $\beta=0.77$. Since $b\ge2400$, using $\ln x\le x-1$ gives
+\[
+ 2b\ln(c^{-1})\le\frac{4(0.077)}{1-0.077/b}\le0.3081.
+\]
+The exponential series with a bounded tail gives $e^{0.3081}\le1.362$ and $e^{0.77}\le2.160$. Thus
+\[
+ \frac{X}{S\sqrt t}\le1.362\left(
+ \frac{0.694\cdot0.2421}{0.77\cdot0.077}
+ +\frac{2\cdot1.160\cdot0.53}{0.77\cdot0.2419}\right)\le12.9.
+\]
+
+\subsection{Choosing the last block}
+If $N\le128 S T^{5/2}$ use $p\le1$. Otherwise prove $\sqrt2+P(\psi_n)\le B(n)=\sqrt{128S}\,n^{5/4}$ by strong induction for positive $n\le T$. The conditions imply $S\ge1$. For $n\le(72S)^2$ use Section 1, since $(16/9)\sqrt n\le128S$, handling $n=1$ separately. In the remaining range
+\[
+ (128S(72S)^5)^2<N^2\le2^S .
+\]
+This forces $S\ge164$. Starting at $S\ge1$, successively use $2^h\le(128l(72l)^5)^2$ at $(l,h)=(1,75)$, $(75,149)$, $(149,162)$ and $(162,163)$ to deduce $S>h$. Thus $\sqrt n\ge10000$. Choose $b=\lfloor0.242\sqrt n\rfloor$ and $t=n-b$. Then $b\ge2400$, $t>0$, and $\sqrt n-1\le\sqrt t\le\sqrt n$ gives the window of Section 10.
+
+\subsection{The coefficient}
+In (P1) use $X\le12.9 S\sqrt t$, $\EE\|A_1\|\le5.2bS$, and (P4). The terms divided by $b\sqrt S\,t^{1/4}$ sum to at most
+\[
+ 10.16+0.493\left(6.45+2.829\cdot0.08+\tfrac43\cdot1.029\right)
+ \le14.14\le\sqrt{200}.
+\]
+Here $\sqrt{8\cdot12.9}\le10.16$, $\sqrt{8\cdot5.2}\le6.45$, $\sqrt b\le0.493t^{1/4}$, $1/\sqrt S\le0.08$ and $\sqrt{0.9}+0.08\le1.029$. Convexity gives $B(t+b)-B(t)\ge\sqrt{200}\,b\sqrt S\,t^{1/4}$. The induction closes. At $n=T$, square the readout inequality to obtain $Np\le128ST^{5/2}$. \hfill$\square$
+
+\formal{Circuit.diagX\_budget \quad Tradeoff.block\_budget \quad Tradeoff.induction\_on\_blocks}
+\smallskip
+\textbf{Verification.} Run \texttt{lake build} and \texttt{lake env lean Verify128.lean}. The second command prints all three theorems and their axiom dependencies. The proofs use only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{document}
+

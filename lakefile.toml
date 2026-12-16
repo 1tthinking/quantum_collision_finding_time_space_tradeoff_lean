@@ -1,0 +1,23 @@
+name = "collision"
+version = "0.1.0"
+defaultTargets = ["Collision"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+# Physlib supplies the Schatten norm estimates used in Golden–Thompson.
+[[require]]
+name = "Physlib"
+git = "https://github.com/leanprover-community/physlib.git"
+rev = "6c8c502d2a4d68feed6fd62f1306ea50af5d5b30"
+
+[[require]]
+name = "Qatlib"
+git = "https://github.com/quantum-atlas-ai/qatlib.git"
+rev = "55d2a079bdf4e0a483878e4af841c581c4ed6021"
+
+[[lean_lib]]
+name = "Collision"
