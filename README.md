@@ -42,3 +42,36 @@ The verification file prints the three rectangular bounds and their square speci
 ## Reading the proof
 
 The [companion PDF](output/pdf/Collision128.pdf) links the steps of the mathematical proof to the corresponding Lean declarations. It uses the fixed parameters from the formalization without attempting to optimize them. The notes are intended for cross-checking the Lean proof and have not been polished for standalone reading.
+
+## Second approach — Cube-root space at optimal query time
+
+**Theorem.** Let $G:[N]\to[N]$ be a uniformly random function with $N\ge 2$. Consider any quantum algorithm in the [query model](CubeRootLean/Collision/Query.lean) that makes $T\ge 1$ queries and uses $S$ bits and qubits of accessible memory. Let $p$ be the probability that it reports distinct inputs $x,y$ with $G(x)=G(y)$, averaged over $G$ and the final measurement. Then
+
+$$
+\boxed{
+Np\le O\left(
+\log^{15}(2N)\,T^{26/9}
+\left(S+\lceil\sqrt T\rceil\right)^{1/9}
+\right)
+}.
+$$
+
+**Corollary.** For any family of algorithms with success probability $p=\Omega(1)$,
+
+$$
+\boxed{
+T=\widetilde O(N^{1/3})
+\quad\Longrightarrow\quad
+S=\widetilde\Omega(N^{1/3})
+}.
+$$
+
+More generally, under the same success assumption,
+
+$$
+T=N^{1/3+o(1)}
+\quad\Longrightarrow\quad
+S\ge N^{1/3-o(1)}.
+$$
+
+The [separate Lean project](CubeRootLean/README.md) proves these bounds in [CubeRootCertificate.lean](CubeRootLean/Collision/CubeRootCertificate.lean).
