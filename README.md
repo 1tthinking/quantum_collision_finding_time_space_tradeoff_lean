@@ -50,8 +50,8 @@ The [companion PDF](output/pdf/Collision128.pdf) links the steps of the mathemat
 $$
 \boxed{
 Np\le O\left(
-\log^{15}(2N)\,T^{26/9}
-\left(S+\lceil\sqrt T\rceil\right)^{1/9}
+\log^{15}(2N) \cdot T^{26/9} \cdot
+\left(S+\lceil\sqrt{T}\rceil\right)^{1/9}
 \right)
 }.
 $$
